@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080808">
+  <title>Coscodanno 2027</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="#home"><span class="brand-icon" data-icon="firework"></span> coscodanno<span class="brand-dot">.</span></a>
+      <button id="profile" class="profile" aria-label="Il tuo profilo" disabled><span id="avatar"></span><span id="profileName">Profilo</span><span class="profile-chevron" data-icon="chevron"></span></button>
+    </header>
+    <main id="main" aria-live="polite"></main>
+    <nav aria-label="Navigazione principale">
+      <button data-tab="home"><span data-icon="home"></span>Home</button>
+      <button data-tab="cluedo"><span data-icon="target"></span>Cluedo</button>
+      <button data-tab="events"><span data-icon="calendar"></span>Eventi</button>
+      <button data-tab="drinks"><span data-icon="drink"></span>Drink</button>
+    </nav>
+  </div>
+  <div id="welcome" class="welcome" hidden>
+    <canvas id="fireworks" aria-hidden="true"></canvas>
+    <div class="welcome-brand"><span data-icon="firework"></span> coscodanno<span>.</span></div>
+    <button id="skipWelcome" class="welcome-skip">Salta ↗</button>
+  </div>
+  <dialog id="dialog"></dialog>
+  <dialog id="alarmDialog" class="alarm-dialog" aria-labelledby="alarmTitle">
+    <div class="alarm-content">
+      <div class="alarm-icon" data-icon="bell"></div>
+      <p class="alarm-kind">Notifica personale</p>
+      <h2 id="alarmTitle">Ricordati di bere!</h2>
+      <p id="alarmDescription">Fai una pausa e bevi un bicchiere d’acqua.</p>
+      <button id="alarmDismiss" class="primary" type="button">Ho capito</button>
+    </div>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <script src="engine.js"></script>
+  <script src="icons.js"></script>
+  <script src="theme.js"></script>
+  <script src="alarm.js"></script>
+  <script src="push-client.js"></script>
+  <script src="welcome.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

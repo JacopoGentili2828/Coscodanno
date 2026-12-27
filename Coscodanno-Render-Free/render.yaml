@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: coscodanno-push-test
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: COSCODANNO_RENDER_TRIAL
+        value: "1"
+      - key: COSCODANNO_INVITE
+        sync: false
+      - key: COSCODANNO_PIN
+        sync: false
