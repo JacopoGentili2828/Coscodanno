@@ -5,7 +5,7 @@ self.addEventListener('push', event => {
     let item;
     try { item = event.data?.json(); } catch { return; }
     if (!item || item.type !== 'challenge' || typeof item.message !== 'string') return;
-    const body = item.message === 'Ricordati di bere!' ? item.message + ' Fai una pausa e bevi un bicchiere d’acqua.' : item.message;
+    const body = item.message;
     await self.registration.showNotification('Coscodanno · Notifica personale', {
       body, icon:'icon.svg', tag:'coscodanno-' + item.id,
       requireInteraction:true, vibrate:[250,130,250,130,500], data:{type:'challenge',id:item.id}

@@ -251,7 +251,7 @@
     migrate(state);
     if (action === 'join') throw Error('Entra dalla lista dei partecipanti.');
     const person = Object.hasOwn(state.people, name) ? state.people[name] : null;
-    if (['configure','saveEvents','startCluedo','resetCluedo','challenge','saveRoster','editPlayer','releasePlayer','adminResolve','setParticipation'].includes(action)) {
+    if (['saveChallenges','configure','saveEvents','startCluedo','resetCluedo','challenge','saveRoster','editPlayer','releasePlayer','adminResolve','setParticipation'].includes(action)) {
       if (!admin) throw Error('Accesso amministratore richiesto.');
       if (action === 'setParticipation') setParticipation(state,data.name,data.active);
       if (action === 'saveRoster') {
@@ -301,9 +301,14 @@
         });
         state.notifications = state.notifications.slice(-100);
       }
+      if (action === 'saveChallenges') {
+        if (!Array.isArray(data.challenges) || data.challenges.some(line => typeof line !== 'string')) throw Error('Controlla le sfide.');
+        state.config.challenges = data.challenges.map(line => line.trim()).filter(Boolean);
+      }
       if (action === 'configure') {
         const c = data.config;
         c.events = state.config.events;
+        c.challenges = state.config.challenges;
         if (!Array.isArray(c.names) || !c.objects?.length || !c.places?.length || !Number.isFinite(Date.parse(c.countdown)) || !Number.isFinite(c.interval) || c.interval < 1 || !Array.isArray(c.challenges)) throw Error('Controlla i dati inseriti e tutti i campi obbligatori.');
         saveRoster(state,c.names);
         if (state.config.interval !== c.interval) state.nextChallenge = now + c.interval*60000;

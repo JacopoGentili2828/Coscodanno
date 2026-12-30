@@ -111,7 +111,7 @@ function notifyChallenge(item, fromPush = false) {
   if (!state?.person?.challenges || item.name !== name || Date.now() - item.time > 300000) return;
   alarm.show(item);
   if (!fromPush && !webPush.isActive()) {
-    const body = item.message === 'Ricordati di bere!' ? item.message + ' Fai una pausa e bevi un bicchiere d’acqua.' : item.message;
+    const body = item.message;
     deviceNotification('Coscodanno · Notifica personale', {body,icon:'icon.svg',tag:'coscodanno-'+item.id,requireInteraction:true,vibrate:[250,130,250,130,500]});
   }
 }
@@ -475,11 +475,15 @@ function adminPanel() {
   ${state.round?'<button class="secondary" data-action="resetCluedo">Riporta il Cluedo in attesa</button>':'<button class="primary" data-action="startCluedo">Avvia Cluedo</button>'}</div>
   <details class="card admin-details"><summary>Configurazione della festa</summary>
   <p>Le impostazioni non azzerano la partita. I nuovi oggetti e luoghi entrano nel prossimo sorteggio.</p>
-  ${[['objects','Oggetti'],['places','Luoghi'],['challenges','Sfide']].map(([key,label])=>`<label for="cfg-${key}">${label} (uno per riga)</label><textarea id="cfg-${key}">${escape(c[key].join('\n'))}</textarea>`).join('')}
+  ${[['objects','Oggetti'],['places','Luoghi']].map(([key,label])=>`<label for="cfg-${key}">${label} (uno per riga)</label><textarea id="cfg-${key}">${escape(c[key].join('\n'))}</textarea>`).join('')}
   <label for="cfg-countdown">Mezzanotte (ISO con fuso orario)</label><input id="cfg-countdown" value="${escape(c.countdown)}">
   <label for="cfg-interval">Intervallo medio sfide (minuti)</label><input id="cfg-interval" type="number" min="1" value="${c.interval}">
   <button class="primary" data-action="configure">Salva configurazione</button></details>
-  <label for="recipient">Sfida manuale</label><select id="recipient">${c.names.filter(n=>!state.available.includes(n)).map(n=>`<option ${n===name?'selected':''}>${escape(n)}</option>`).join('')}</select><label for="message">Messaggio</label><input id="message" value="${escape(c.challenges[0] || 'Ricordati di bere!')}"><button class="secondary" data-action="challenge">Invia sfida</button><button class="link-button" data-action="close">Chiudi</button>`);
+  <details class="card admin-details"><summary>Sfide automatiche</summary>
+  <label for="cfg-challenges">Una sfida per riga. Lascia vuoto per sospenderle.</label>
+  <textarea id="cfg-challenges">${escape(c.challenges.join('\n'))}</textarea>
+  <button class="primary" data-action="saveChallenges">Salva sfide</button></details>
+  <label for="recipient">Sfida manuale</label><select id="recipient">${c.names.filter(n=>!state.available.includes(n)).map(n=>`<option ${n===name?'selected':''}>${escape(n)}</option>`).join('')}</select><label for="message">Messaggio</label><input id="message" value="${escape(c.challenges[0] || '')}"><button class="secondary" data-action="challenge">Invia sfida</button><button class="link-button" data-action="close">Chiudi</button>`);
   updateScores();
 }
 document.addEventListener('click', async event => {
@@ -515,7 +519,7 @@ document.addEventListener('click', async event => {
       toast(delivery ? 'Notifiche push e allarmi attivati.' : 'Iscrizione push non riuscita. Riapri l’app dalla Home e riprova.');
     } catch { toast('Iscrizione push non riuscita. Controlla la connessione e riprova.'); }
   }
-  if (action==='testAlarm') { alarm.armAudio(); alarm.show({message:'Ricordati di bere!'}); }
+  if (action==='testAlarm') { alarm.armAudio(); alarm.show({message:'Prova allarme'}); }
   if (action==='saveProfile') {
     const enabled=document.querySelector('#pref').checked;
     theme.save(chosenColor);
@@ -559,12 +563,20 @@ document.addEventListener('click', async event => {
     try {
       const config={};
       config.names=state.names;
-      for (const key of ['objects','places','challenges']) config[key]=document.querySelector('#cfg-'+key).value.split('\n').map(s=>s.trim()).filter(Boolean);
+      for (const key of ['objects','places']) config[key]=document.querySelector('#cfg-'+key).value.split('\n').map(s=>s.trim()).filter(Boolean);
       config.countdown=document.querySelector('#cfg-countdown').value;
       config.interval=Number(document.querySelector('#cfg-interval').value);
 
       if (await refresh('configure',{config})) dialog.close();
     } catch (error) { toast(error.message); }
+  }
+  if (action==='saveChallenges') {
+    const challenges = dialog.querySelector('#cfg-challenges').value.split('\n').map(line => line.trim()).filter(Boolean);
+    if (await refresh('saveChallenges',{challenges})) {
+      adminPanel();
+      toast(challenges.length ? 'Sfide salvate' : 'Sfide automatiche sospese');
+    }
+    return;
   }
   if (action==='challenge') {
     if (await refresh('challenge',{name:document.querySelector('#recipient').value,message:document.querySelector('#message').value})) dialog.close();
@@ -654,3 +666,10 @@ if (!local && 'serviceWorker' in navigator) {
 if (name) refresh();
 else if (document.querySelector('#welcome').hidden) onboarding();
 else window.addEventListener('coscodanno:welcome-complete', onboarding, {once:true});
+
+for (const eventName of ['gesturestart', 'gesturechange', 'touchmove']) {
+  document.addEventListener(eventName, event => {
+    if (event.touches?.length === 1) return;
+    event.preventDefault();
+  }, {passive:false});
+}

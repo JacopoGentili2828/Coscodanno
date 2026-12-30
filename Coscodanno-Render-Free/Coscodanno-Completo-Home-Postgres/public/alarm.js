@@ -47,9 +47,7 @@
   function show(item) {
     stop();
     title.textContent = item.message;
-    description.textContent = item.message === 'Ricordati di bere!'
-      ? 'Fai una pausa e bevi un bicchiere d’acqua.'
-      : 'Hai ricevuto una sfida personale.';
+    description.textContent = 'Hai ricevuto una sfida personale.';
     if (!dialog.open) dialog.showModal();
     armAudio();
     chime();
